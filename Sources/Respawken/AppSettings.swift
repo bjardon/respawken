@@ -172,7 +172,6 @@ enum IconWindowDefaults {
         switch provider.rawValue {
         case ProviderID.codex.rawValue: return "primary"
         case ProviderID.cursor.rawValue: return "weekly"
-        case ProviderID.antigravity.rawValue: return "gemini-5h"
         default: return "five_hour"
         }
     }
@@ -189,13 +188,6 @@ enum IconWindowDefaults {
                 ("api", L10n.t(.windowOtherModels)),
                 ("grok-weekly", L10n.t(.windowGrokWeekly)),
                 ("onDemand", L10n.t(.windowOnDemand)),
-            ]
-        case ProviderID.antigravity.rawValue:
-            return [
-                ("gemini-5h", L10n.t(.windowGemini5h)),
-                ("gemini-weekly", L10n.t(.windowGeminiWeekly)),
-                ("3p-5h", L10n.t(.windowClaudeGpt5h)),
-                ("3p-weekly", L10n.t(.windowClaudeGptWeekly)),
             ]
         default:
             return [

@@ -4,7 +4,7 @@ import SwiftUI
 /// Overview is the default. A product screen is the same grouping as the old
 /// tabs — Claude still stacks Personal + Work — reached by clicking a row.
 enum PanelTab: String, CaseIterable, Identifiable {
-    case overview, claude, codex, cursor, antigravity
+    case overview, claude, codex, cursor
 
     var id: String { rawValue }
 
@@ -14,7 +14,6 @@ enum PanelTab: String, CaseIterable, Identifiable {
         case .claude: return "Claude"
         case .codex: return "Codex"
         case .cursor: return "Cursor"
-        case .antigravity: return "Antigravity"
         }
     }
 
@@ -22,7 +21,6 @@ enum PanelTab: String, CaseIterable, Identifiable {
         switch provider.rawValue {
         case ProviderID.codex.rawValue: return .codex
         case ProviderID.cursor.rawValue: return .cursor
-        case ProviderID.antigravity.rawValue: return .antigravity
         default: return .claude
         }
     }
@@ -289,7 +287,6 @@ struct PanelView: View {
         case .claude: return store.claudeAccounts.map(\.providerID)
         case .codex: return [.codex]
         case .cursor: return [.cursor]
-        case .antigravity: return [.antigravity]
         }
     }
 

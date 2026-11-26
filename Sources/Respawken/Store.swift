@@ -39,11 +39,11 @@ final class UsageStore: ObservableObject {
     }
 
     nonisolated static func providers(for accounts: [ClaudeAccount]) -> [any UsageProvider] {
-        accounts.map { ClaudeProvider(account: $0) } + [CodexProvider(), CursorProvider(), AntigravityProvider()]
+        accounts.map { ClaudeProvider(account: $0) } + [CodexProvider(), CursorProvider()]
     }
 
     var providerOrder: [ProviderID] {
-        claudeAccounts.map(\.providerID) + [.codex, .cursor, .antigravity]
+        claudeAccounts.map(\.providerID) + [.codex, .cursor]
     }
 
     /// Providers drawn on the menu bar icon, in panel order, capped at six.
@@ -100,7 +100,6 @@ final class UsageStore: ObservableObject {
         let validIDs = Set(accounts.map(\.id) + [
             ProviderID.codex.rawValue,
             ProviderID.cursor.rawValue,
-            ProviderID.antigravity.rawValue,
         ])
         next.providerIconPrefs = next.providerIconPrefs.filter { validIDs.contains($0.key) }
         settings = next

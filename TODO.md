@@ -2,6 +2,9 @@
 
 ## Working
 
+- [x] **Dropped Antigravity.** Its limits came from `agy`'s OAuth token against an
+      undocumented Google endpoint, which Google says breaks its Terms of Service and
+      can get the account flagged. The provider, its Settings pin, and its strings are gone.
 - [x] **Cursor encrypted token.** Cursor 3.27 stores its access token encrypted at rest.
       respawken decrypts it with the `Cursor Safe Storage` Keychain password, which
       prompts once. Live probe verified.
@@ -66,8 +69,6 @@
 - [x] **Claude accounts in Settings.** The gear opens Settings. Add, rename, or remove
       accounts with a label and config dir. The list persists to Application Support,
       and the panel and menu bar icon rebuild from it. Codex and Cursor have one source each.
-- [x] **Google Antigravity.** Gemini and Claude/GPT weekly and 5-hour windows, from `agy`'s
-      OAuth session in the Keychain or the running CLI's local `/usage` server.
 - [x] **App icon.** A cooldown ring around a token core. `Resources/AppIcon.icon` is the
       Icon Composer stack for macOS 26, with a legacy `Assets.xcassets`. `build.sh` compiles
       `Assets.car` via `actool`, sets `CFBundleIconName`, and ships a full `.icns`. The
@@ -122,13 +123,12 @@
 - Claude's Opus, Sonnet, and Cowork weekly windows are still `null` on Team. Fable is the
   scoped weekly that does arrive, via `limits[]` rather than a `seven_day_*` key.
 - Settings can't reorder accounts yet. They appear in list order. Add and remove work.
-- Antigravity reads Cloud Code `v1internal` and `agy`'s local Connect-RPC. Google can change
-  either without notice. Neither exposes a renewal date.
 - Cursor Other Models is a separate included pool (labs, open weights), not a tier after
   Cursor Models. On-demand is the fallback for both. Pick the pinned window in Settings.
 
 ## Not done yet
 
+- [ ] Bring Antigravity back if `agy`'s ACP server ever exposes usage limits
 - [ ] Remember the last good reading across restarts, so the panel isn't empty on launch
 - [ ] Reorder Claude accounts in Settings, by drag or up/down buttons
 - [ ] Make Overview a bit more compact
