@@ -107,17 +107,31 @@ codesign --force --sign - --identifier "$BUNDLE_ID" "$APP" >/dev/null 2>&1 || tr
 
 echo "Built $APP"
 
+# macOS `open` forwards the caller's environment into the launched bundle.
+# Scrub to a Finder-like environment so transient terminal/agent vars don't
+# leak into the long-lived app (and `--run` matches login-item `PATH`).
+launch_app() {
+    /usr/bin/env -i \
+        "HOME=$HOME" \
+        "USER=${USER:-$(id -un)}" \
+        "LOGNAME=${LOGNAME:-${USER:-$(id -un)}}" \
+        "SHELL=${SHELL:-/bin/zsh}" \
+        "PATH=/usr/bin:/bin:/usr/sbin:/sbin" \
+        "TMPDIR=${TMPDIR:-/tmp}" \
+        /usr/bin/open "$1"
+}
+
 if [[ "$INSTALL" -eq 1 ]]; then
     pkill -x "$APP_NAME" 2>/dev/null || true
     sleep 0.3
     rm -rf "$INSTALLED"
     ditto "$APP" "$INSTALLED"
     codesign --force --sign - --identifier "$BUNDLE_ID" "$INSTALLED" >/dev/null 2>&1 || true
-    open "$INSTALLED"
+    launch_app "$INSTALLED"
     echo "Installed $INSTALLED"
 elif [[ "$RUN" -eq 1 ]]; then
     pkill -x "$APP_NAME" 2>/dev/null || true
     sleep 0.3
-    open "$APP"
+    launch_app "$APP"
     echo "Launched $APP_NAME"
 fi
