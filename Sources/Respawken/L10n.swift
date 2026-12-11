@@ -62,6 +62,10 @@ enum L10n {
         case "seven_day_cowork": return t(.windowWeeklyCowork)
         case "seven_day_fable": return t(.windowWeeklyFable)
         case "extra_usage": return t(.windowUsageCredits)
+        case "gemini-weekly": return t(.windowGeminiWeekly)
+        case "gemini-5h": return t(.windowGemini5h)
+        case "3p-weekly": return t(.windowClaudeGptWeekly)
+        case "3p-5h": return t(.windowClaudeGpt5h)
         default: return durationTitle(stored)
         }
     }
@@ -197,6 +201,10 @@ enum L10n {
         case windowOtherModels
         case windowGrokWeekly
         case windowOnDemand
+        case windowGeminiWeekly
+        case windowGemini5h
+        case windowClaudeGptWeekly
+        case windowClaudeGpt5h
         case windowUsageCredits
 
         case claudeRunLogin
@@ -338,6 +346,10 @@ enum L10n {
         .windowOtherModels: [.english: "Other Models", .spanish: "Otros modelos"],
         .windowGrokWeekly: [.english: "Grok Bot · Weekly", .spanish: "Grok Bot · Semanal"],
         .windowOnDemand: [.english: "On-demand", .spanish: "Bajo demanda"],
+        .windowGeminiWeekly: [.english: "Gemini Weekly", .spanish: "Gemini semanal"],
+        .windowGemini5h: [.english: "Gemini 5-hour", .spanish: "Gemini 5 horas"],
+        .windowClaudeGptWeekly: [.english: "Claude/GPT Weekly", .spanish: "Claude/GPT semanal"],
+        .windowClaudeGpt5h: [.english: "Claude/GPT 5-hour", .spanish: "Claude/GPT 5 horas"],
         .windowUsageCredits: [.english: "Usage credits", .spanish: "Créditos de uso"],
 
         .claudeRunLogin: [
@@ -409,6 +421,13 @@ enum L10n {
         "Unauthorized": "No autorizado",
         "Bad request": "Petición incorrecta",
         "local session log": "registro de sesión local",
+        "Run `agy` and sign in": "Ejecuta `agy` e inicia sesión",
+        "Install the Antigravity CLI (`agy`)": "Instala la CLI de Antigravity (`agy`)",
+        "Update `agy` to 1.5.22 or newer": "Actualiza `agy` a 1.5.22 o posterior",
+        "`agy usage` failed": "`agy usage` falló",
+        "`agy usage` timed out": "`agy usage` tardó demasiado",
+        "`agy usage` returned no limits": "`agy usage` no devolvió límites",
+        "agy": "agy",
     ]
 
     private static func durationTitle(_ stored: String) -> String {
@@ -418,6 +437,10 @@ enum L10n {
         case "Daily": return t(.windowDaily)
         case "5-hour": return t(.window5hour)
         case "Usage": return t(.windowUsage)
+        case "Gemini Weekly": return t(.windowGeminiWeekly)
+        case "Gemini 5-hour": return t(.windowGemini5h)
+        case "Claude/GPT Weekly": return t(.windowClaudeGptWeekly)
+        case "Claude/GPT 5-hour": return t(.windowClaudeGpt5h)
         case "Usage credits", "Extra usage": return t(.windowUsageCredits)
         default:
             if let match = unitTitle(stored) { return match }

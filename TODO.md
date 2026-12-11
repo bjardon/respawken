@@ -2,9 +2,10 @@
 
 ## Working
 
-- [x] **Dropped Antigravity.** Its limits came from `agy`'s OAuth token against an
-      undocumented Google endpoint, which Google says breaks its Terms of Service and
-      can get the account flagged. The provider, its Settings pin, and its strings are gone.
+- [x] **Antigravity is back.** Gemini and Claude/GPT weekly and 5-hour windows from the
+      official `agy usage --json` (CLI 1.5.22+), cached for 5 minutes. No OAuth or
+      internal Google endpoints. Live probe and PNG match `agy usage`, and Bruno confirmed
+      it in the running panel.
 - [x] **Cursor encrypted token.** Cursor 3.27 stores its access token encrypted at rest.
       respawken decrypts it with the `Cursor Safe Storage` Keychain password, which
       prompts once. Live probe verified.
@@ -123,12 +124,12 @@
 - Claude's Opus, Sonnet, and Cowork weekly windows are still `null` on Team. Fable is the
   scoped weekly that does arrive, via `limits[]` rather than a `seven_day_*` key.
 - Settings can't reorder accounts yet. They appear in list order. Add and remove work.
+- `agy usage` reports no plan name or renewal date, so Antigravity shows neither.
 - Cursor Other Models is a separate included pool (labs, open weights), not a tier after
   Cursor Models. On-demand is the fallback for both. Pick the pinned window in Settings.
 
 ## Not done yet
 
-- [ ] Bring Antigravity back if `agy`'s ACP server ever exposes usage limits
 - [ ] Remember the last good reading across restarts, so the panel isn't empty on launch
 - [ ] Reorder Claude accounts in Settings, by drag or up/down buttons
 - [ ] Make Overview a bit more compact
