@@ -2,6 +2,9 @@
 
 ## Working
 
+- [x] **Clean launch environment.** `build.sh` scrubs the caller's environment with `env -i`
+      before `open` so `--run` and `--install` match Finder / login-item `PATH` and don't
+      leak transient terminal or agent session env vars into `/Applications/Respawken.app`.
 - [x] **Antigravity is back.** Gemini and Claude/GPT weekly and 5-hour windows from the
       official `agy usage --json` (CLI 1.5.22+), cached for 5 minutes. No OAuth or
       internal Google endpoints. Live probe and PNG match `agy usage`, and Bruno confirmed
