@@ -1,6 +1,5 @@
 import CommonCrypto
 import Foundation
-import SQLite3
 import Security
 
 enum Keychain {
@@ -92,35 +91,6 @@ enum Keychain {
             return data.isEmpty ? Data() : data
         }
         return text.trimmingCharacters(in: .whitespacesAndNewlines).data(using: .utf8)
-    }
-}
-
-/// Reads a single key out of a VS Code style `state.vscdb`.
-///
-/// Cursor's global state database is multi-gigabyte and is written by the running
-/// editor, so it is opened read-only with `immutable=1`: no locking, no WAL recovery,
-/// no copy. A point lookup stays in the low milliseconds regardless of file size.
-enum StateDB {
-    static func value(forKey key: String, at path: String) -> String? {
-        let encoded = path.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? path
-        var db: OpaquePointer?
-        guard sqlite3_open_v2("file:\(encoded)?immutable=1", &db,
-                              SQLITE_OPEN_READONLY | SQLITE_OPEN_URI, nil) == SQLITE_OK else {
-            sqlite3_close(db)
-            return nil
-        }
-        defer { sqlite3_close(db) }
-
-        var stmt: OpaquePointer?
-        guard sqlite3_prepare_v2(db, "SELECT value FROM ItemTable WHERE key = ? LIMIT 1",
-                                 -1, &stmt, nil) == SQLITE_OK else { return nil }
-        defer { sqlite3_finalize(stmt) }
-
-        let transient = unsafeBitCast(-1, to: sqlite3_destructor_type.self)
-        sqlite3_bind_text(stmt, 1, key, -1, transient)
-
-        guard sqlite3_step(stmt) == SQLITE_ROW, let text = sqlite3_column_text(stmt, 0) else { return nil }
-        return String(cString: text)
     }
 }
 

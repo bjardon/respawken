@@ -2,6 +2,12 @@
 
 ## Working
 
+- [x] **Grok via Grok Bot auth.** Reads the active Cursor access token and profile email from
+      Grok Bot's `sand-secrets.json` (decrypted via `Grok Bot Safe Storage`) instead of
+      Cursor.app's ~3 GB `state.vscdb`, so uninstalling Cursor.app won't break it. Dropped
+      the unused `StateDB` / SQLite helper and renamed the entry to **Grok** across the
+      panel, Settings, and notifications (keeping the `"cursor"` settings key so existing
+      icon prefs carry over). Verified via `--probe`, `--preview`, and the live panel.
 - [x] **Clean launch environment.** `build.sh` scrubs the caller's environment with `env -i`
       before `open` so `--run` and `--install` match Finder / login-item `PATH` and don't
       leak transient terminal or agent session env vars into `/Applications/Respawken.app`.
@@ -117,9 +123,8 @@
 
 ## Known gaps
 
-- Cursor's weekly reading (Grok Bot, or the unified Weekly) uses Cursor's private
-      dashboard RPC, which can change without notice. So does the `cursor-safe-storage:v1:`
-      token format.
+- Grok's weekly reading (and unified Weekly) uses Cursor's private dashboard RPC, which
+      can change without notice. So does Grok Bot's `sand-secrets.json` format.
 - Early in a window, it can say "on pace" while ahead of expected usage, because the
   forecast thresholds don't allow an exhaustion estimate yet.
 - Claude shows no account email. The usage endpoint doesn't return one, unlike Codex and

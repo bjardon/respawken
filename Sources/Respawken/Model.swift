@@ -43,7 +43,7 @@ struct ProviderID: Hashable, Identifiable, Codable, Sendable, RawRepresentable {
     func title(using accounts: [ClaudeAccount]) -> String {
         switch rawValue {
         case Self.codex.rawValue: return "Codex"
-        case Self.cursor.rawValue: return "Cursor"
+        case Self.cursor.rawValue: return "Grok"
         case Self.antigravity.rawValue: return "Antigravity"
         default:
             if let label = accounts.first(where: { $0.id == rawValue })?.label, !label.isEmpty {
@@ -57,7 +57,7 @@ struct ProviderID: Hashable, Identifiable, Codable, Sendable, RawRepresentable {
     func notificationName(using accounts: [ClaudeAccount]) -> String {
         switch rawValue {
         case Self.codex.rawValue: return "Codex"
-        case Self.cursor.rawValue: return "Cursor"
+        case Self.cursor.rawValue: return "Grok"
         case Self.antigravity.rawValue: return "Antigravity"
         default:
             if let label = accounts.first(where: { $0.id == rawValue })?.label, !label.isEmpty {

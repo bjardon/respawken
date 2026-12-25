@@ -1,8 +1,7 @@
 import Foundation
 
-/// Cursor has no local usage log — the numbers only exist server-side. Rather than decrypting
-/// browser cookie jars, this reads the bearer token Cursor.app already keeps in its own global
-/// state database and rebuilds the web session cookie from it. No Keychain prompt, no browser.
+/// Reads the Cursor bearer token Grok Bot.app keeps in its local `sand-secrets.json`,
+/// encrypted via Electron's `safeStorage` (`Grok Bot Safe Storage` Keychain item).
 ///
 /// Legacy plans: Cursor Models and Other Models reset at the billing-cycle end, and Grok Bot has
 /// a separate weekly allowance. Unified plans (Premium) have one weekly limit for both, plus
@@ -10,40 +9,87 @@ import Foundation
 struct CursorProvider: UsageProvider {
     let id = ProviderID.cursor
 
-    private var stateDBPath: String {
+    private var secretsPath: String {
         FileManager.default.homeDirectoryForCurrentUser
-            .appendingPathComponent("Library/Application Support/Cursor/User/globalStorage/state.vscdb")
+            .appendingPathComponent("Library/Application Support/Grok Bot/sand-secrets.json")
             .path
     }
 
-    /// Cursor 3.27+ encrypts auth tokens at rest (`cursor.storage.authTokenEncryptionAtRest`) as
-    /// `cursor-safe-storage:v1:<base64 Electron safeStorage blob>`. Older builds store the JWT as-is.
-    private static func accessToken(from stored: String) -> Result<String, SafeStorage.Failure> {
-        let prefix = "cursor-safe-storage:v1:"
-        guard stored.hasPrefix(prefix) else { return .success(stored) }
-        guard let blob = Data(base64Encoded: String(stored.dropFirst(prefix.count))) else {
+    private struct StoredCredentials {
+        let token: String
+        let profile: String?
+    }
+
+    /// Reads the active account's encrypted token and profile from `sand-secrets.json`.
+    private func readStoredCredentials() -> StoredCredentials? {
+        guard let data = FileManager.default.contents(atPath: secretsPath),
+              let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
+        else { return nil }
+
+        if let accountsJSON = root["cursor-accounts"] as? String,
+           let accountsData = accountsJSON.data(using: .utf8),
+           let record = try? JSONSerialization.jsonObject(with: accountsData) as? [String: Any],
+           let active = record["active"] as? String, !active.isEmpty,
+           let accounts = record["accounts"] as? [String: Any],
+           let entry = accounts[active] as? [String: Any],
+           let token = entry["cursor-access-token"] as? String, !token.isEmpty {
+            return StoredCredentials(token: token, profile: entry["cursor-account-profile"] as? String)
+        }
+
+        if let token = root["cursor-access-token"] as? String, !token.isEmpty {
+            return StoredCredentials(token: token, profile: root["cursor-account-profile"] as? String)
+        }
+        return nil
+    }
+
+    /// Grok Bot stores secrets as base64 Electron `safeStorage` (`v10`) blobs, optionally
+    /// prefixed with `scoped:v1:<hex64>:` or `plaintext:v1:`.
+    private static func decryptSecret(_ stored: String) -> Result<String, SafeStorage.Failure> {
+        var payload = stored
+        let scopedPrefix = "scoped:v1:"
+        if payload.hasPrefix(scopedPrefix) {
+            let rest = payload.dropFirst(scopedPrefix.count)
+            guard let colon = rest.firstIndex(of: ":") else { return .failure(.undecryptable) }
+            payload = String(rest[rest.index(after: colon)...])
+        }
+        let plainPrefix = "plaintext:v1:"
+        if payload.hasPrefix(plainPrefix) {
+            return .success(String(payload.dropFirst(plainPrefix.count)))
+        }
+        guard let blob = Data(base64Encoded: payload) else {
             return .failure(.undecryptable)
         }
-        return SafeStorage.decrypt(blob, service: "Cursor Safe Storage", account: "Cursor Key")
+        return SafeStorage.decrypt(blob, service: "Grok Bot Safe Storage", account: "Grok Bot Key")
+    }
+
+    private static func email(fromEncryptedProfile stored: String?) -> String? {
+        guard let stored, !stored.isEmpty,
+              case .success(let jsonString) = decryptSecret(stored),
+              let data = jsonString.data(using: .utf8),
+              let profile = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let email = profile["email"] as? String, !email.isEmpty
+        else { return nil }
+        return email
     }
 
     func fetch() async -> ProviderOutcome {
-        guard let stored = StateDB.value(forKey: "cursorAuth/accessToken", at: stateDBPath), !stored.isEmpty else {
-            return .signedOut("Sign in to Cursor")
+        guard let stored = readStoredCredentials() else {
+            return .signedOut("Sign in to Grok Bot")
         }
         let token: String
-        switch Self.accessToken(from: stored) {
+        switch Self.decryptSecret(stored.token) {
         case .success(let value): token = value
-        case .failure(.keychainDenied): return .failed("Allow Keychain access to Cursor Safe Storage")
-        case .failure(.undecryptable): return .failed("Could not decrypt Cursor session")
+        case .failure(.keychainDenied): return .failed("Allow Keychain access to Grok Bot Safe Storage")
+        case .failure(.undecryptable): return .failed("Could not decrypt Grok Bot session")
         }
         guard let claims = JWT.payload(token), let subject = claims["sub"] as? String else {
-            return .failed("Could not read Cursor session")
+            return .failed("Could not read Grok Bot session")
         }
         if let exp = claims.number("exp"), Date(timeIntervalSince1970: exp) < Date() {
-            return .signedOut("Cursor session expired — sign in again")
+            return .signedOut("Grok Bot session expired — sign in again")
         }
 
+        let accountEmail = Self.email(fromEncryptedProfile: stored.profile)
         let encodedSubject = subject.addingPercentEncoding(
             withAllowedCharacters: CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-._~"))
         ) ?? subject
@@ -57,9 +103,9 @@ struct CursorProvider: UsageProvider {
                     "Accept": "application/json",
                 ]
             )
-            return .ok(parse(json, weekly: await weeklyUsage))
+            return .ok(parse(json, weekly: await weeklyUsage, account: accountEmail))
         } catch let failure as HTTP.Failure where failure.status == 401 {
-            return .signedOut("Cursor session rejected — sign in again")
+            return .signedOut("Grok Bot session rejected — sign in again")
         } catch {
             return .failed(error.localizedDescription, transient: HTTP.isTransient(error))
         }
@@ -114,7 +160,7 @@ struct CursorProvider: UsageProvider {
         }
     }
 
-    private func parse(_ json: [String: Any], weekly: WeeklyReading) -> ProviderSnapshot {
+    private func parse(_ json: [String: Any], weekly: WeeklyReading, account: String?) -> ProviderSnapshot {
         let resets = json.date("billingCycleEnd")
         let cycleStart = json.date("billingCycleStart")
         let duration: TimeInterval? = {
@@ -153,7 +199,7 @@ struct CursorProvider: UsageProvider {
 
         var snapshot = ProviderSnapshot(
             plan: json.string("membershipType").map(planLabel),
-            account: StateDB.value(forKey: "cursorAuth/cachedEmail", at: stateDBPath),
+            account: account,
             windows: windows,
             renewsAt: resets,
             source: "api"

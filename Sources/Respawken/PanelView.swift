@@ -13,7 +13,7 @@ enum PanelTab: String, CaseIterable, Identifiable {
         case .overview: return L10n.t(.overview)
         case .claude: return "Claude"
         case .codex: return "Codex"
-        case .cursor: return "Cursor"
+        case .cursor: return "Grok"
         case .antigravity: return "Antigravity"
         }
     }
